@@ -21,6 +21,7 @@
     state: present
 
 - name: Copy secret file.
+  become: true
   ansible.builtin.template:
     src: secret.j2
     dest: "{{ pbc_secret_file }}"
@@ -29,6 +30,7 @@
     mode: "0600"
 
 - name: Ensure target bin directory exists.
+  become: true
   ansible.builtin.file:
     path: /root/bin
     state: directory
@@ -37,6 +39,7 @@
     group: root
 
 - name: Copy backup script.
+  become: true
   ansible.builtin.template:
     src: pbc.sh.j2
     dest: /root/bin/pbc.sh
