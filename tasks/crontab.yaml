@@ -1,0 +1,10 @@
+---
+- name: Ensure backup is added to crontab.
+  ansible.builtin.cron:
+    name: pbc
+    weekday: "{{ pbc_crontab_weekday }}"
+    minute: "{{ pbc_crontab_minute }}"
+    hour: "{{ pbc_crontab_hour }}"
+    user: root
+    job: "/root/bin/pbc.sh"
+    cron_file: proxmox_backup

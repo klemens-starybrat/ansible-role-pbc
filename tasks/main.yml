@@ -46,3 +46,6 @@
     owner: root
     group: root
     mode: "0750"
+
+- import_tasks: crontab.yaml
+  when: pbc_crontab is true

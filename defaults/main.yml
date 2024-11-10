@@ -4,6 +4,10 @@ pbc_host: pbs.example.com
 pbc_secret: mysupersecrettoken
 pbc_secret_file: /root/.pbcsecret
 pbc_store: Store
+pbc_crontab: false
+pbc_crontab_weekday: "*"
+pbc_crontab_minute: "0"
+pbc_crontab_hour: "4"
 
 pbc_archives:
   - name: etc
