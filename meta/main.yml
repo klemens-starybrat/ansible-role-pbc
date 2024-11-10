@@ -1,0 +1,14 @@
+galaxy_info:
+  author: Klemens Starybrat
+  description: your role description
+  company:
+
+  license: GPL-2.0-or-later
+
+  min_ansible_version: 2.1
+
+  galaxy_tags:
+    - proxmox
+    - backup
+
+dependencies: []

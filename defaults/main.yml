@@ -1,0 +1,14 @@
+---
+pbc_user: user@pbx
+pbc_host: pbs.example.com
+pbc_secret: mysupersecrettoken
+pbc_secret_file: /root/.pbcsecret
+pbc_store: Store
+
+pbc_archives:
+  - name: etc
+    path: /etc
+  - name: log
+    path: /var/log
+  - name: home
+    path: /home

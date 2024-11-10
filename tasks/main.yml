@@ -1,0 +1,45 @@
+---
+- name: Ensure Proxmox GPG key is installed.
+  become: true
+  ansible.builtin.get_url:
+    url: https://enterprise.proxmox.com/debian/proxmox-release-bookworm.gpg
+    dest: /etc/apt/trusted.gpg.d/proxmox-release-bookworm.gpg
+    mode: "0644"
+    checksum: sha512:7da6fe34168adc6e479327ba517796d4702fa2f8b4f0a9833f5ea6e6b48f6507a6da403a274fe201595edc86a84463d50383d07f64bdde2e3658108db7d6dc87
+
+- name: Ensure Proxmox Backup Client-only Repository is installed.
+  become: true
+  ansible.builtin.apt_repository:
+    repo: deb http://download.proxmox.com/debian/pbs-client bookworm main
+    state: present
+    filename: pbc-client
+
+- name: Ensure Proxmox Backup Client is installed.
+  become: true
+  ansible.builtin.apt:
+    name: proxmox-backup-client
+    state: present
+
+- name: Copy secret file.
+  ansible.builtin.template:
+    src: secret.j2
+    dest: "{{ pbc_secret_file }}"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Ensure target bin directory exists.
+  ansible.builtin.file:
+    path: /root/bin
+    state: directory
+    mode: '0755'
+    owner: root
+    group: root
+
+- name: Copy backup script.
+  ansible.builtin.template:
+    src: pbc.sh.j2
+    dest: /root/bin/pbc.sh
+    owner: root
+    group: root
+    mode: "0750"

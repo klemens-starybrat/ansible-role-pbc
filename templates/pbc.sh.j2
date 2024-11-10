@@ -1,0 +1,8 @@
+#!/bin/bash
+
+set +H
+
+export PBS_REPOSITORY={{ pbc_user }}@{{ pbc_host }}:{{ pbc_store }}
+export PBS_PASSWORD_FILE={{ pbc_secret_file }}
+
+proxmox-backup-client backup {% for item in pbc_archives %} {{ item.name }}.pxar:{{ item.path }}{% endfor %}
