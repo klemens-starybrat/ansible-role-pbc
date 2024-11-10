@@ -1,7 +1,9 @@
 galaxy_info:
-  author: Klemens Starybrat
+  author: klemens-st
   description: your role description
   company:
+
+  role_name: pbc
 
   license: GPL-2.0-or-later
 
