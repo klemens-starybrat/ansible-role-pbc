@@ -6,5 +6,5 @@
     minute: "{{ pbc_crontab_minute }}"
     hour: "{{ pbc_crontab_hour }}"
     user: root
-    job: "/root/bin/pbc.sh"
+    job: "/root/bin/pbc.sh > /dev/null"
     cron_file: proxmox_backup
