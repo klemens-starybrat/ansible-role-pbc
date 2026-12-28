@@ -66,7 +66,7 @@ A backup does not descend into other file systems mounted below `path`. List the
 ```yaml
 - hosts: servers
   roles:
-    - role: NAMESPACE.pbc
+    - role: klemens-starybrat.pbc
       vars:
         pbc_host: pbs.example.com
         pbc_user: backup@pbs!ansible
