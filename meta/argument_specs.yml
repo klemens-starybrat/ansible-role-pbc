@@ -1,0 +1,64 @@
+---
+argument_specs:
+  main:
+    short_description: Install and configure Proxmox Backup Client.
+    options:
+      pbc_host:
+        type: str
+        required: true
+        description: Host name or IP address of the Proxmox Backup Server.
+      pbc_user:
+        type: str
+        required: true
+        description: User (C(user@pbs)) or API token (C(user@pbs!token)) to authenticate as.
+      pbc_secret:
+        type: str
+        required: true
+        no_log: true
+        description: Password or API token secret of O(pbc_user).
+      pbc_fingerprint:
+        type: str
+        default: ""
+        description: SHA-256 certificate fingerprint of the server. Needed if its certificate is not trusted by the client.
+      pbc_package:
+        type: str
+        description: >-
+          Client package to install. Defaults to C(proxmox-backup-client-static) on Ubuntu 24.04
+          and C(proxmox-backup-client) elsewhere.
+      pbc_store:
+        type: str
+        default: Store
+        description: Target datastore.
+      pbc_secret_file:
+        type: path
+        default: /root/.pbcsecret
+        description: Where to keep the secret on the client.
+      pbc_archives:
+        type: list
+        elements: dict
+        description: Directories to back up, each into its own archive.
+        options:
+          name:
+            type: str
+            required: true
+            description: Archive name, without the C(.pxar) extension.
+          path:
+            type: path
+            required: true
+            description: Directory to back up.
+      pbc_crontab:
+        type: bool
+        default: false
+        description: Whether to schedule the backup with cron.
+      pbc_crontab_weekday:
+        type: str
+        default: "*"
+        description: Cron day of week.
+      pbc_crontab_hour:
+        type: str
+        default: "4"
+        description: Cron hour.
+      pbc_crontab_minute:
+        type: str
+        default: "0"
+        description: Cron minute.

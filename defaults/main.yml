@@ -1,13 +1,17 @@
 ---
-pbc_user: user@pbx
-pbc_host: pbs.example.com
-pbc_secret: mysupersecrettoken
-pbc_secret_file: /root/.pbcsecret
+# pbc_host, pbc_user and pbc_secret are required and have no defaults.
+
+# The regular client in the Proxmox trixie repository needs libfuse3-4, which
+# Ubuntu 24.04 does not have, so the statically linked build is used there.
+pbc_package: >-
+  {{ 'proxmox-backup-client-static'
+     if ansible_facts['distribution_release'] == 'noble'
+     else 'proxmox-backup-client' }}
+
+# SHA-256 fingerprint of the server certificate, needed if it is self-signed.
+pbc_fingerprint: ""
 pbc_store: Store
-pbc_crontab: false
-pbc_crontab_weekday: "*"
-pbc_crontab_minute: "0"
-pbc_crontab_hour: "4"
+pbc_secret_file: /root/.pbcsecret
 
 pbc_archives:
   - name: etc
@@ -16,3 +20,8 @@ pbc_archives:
     path: /var/log
   - name: home
     path: /home
+
+pbc_crontab: false
+pbc_crontab_weekday: "*"
+pbc_crontab_hour: "4"
+pbc_crontab_minute: "0"

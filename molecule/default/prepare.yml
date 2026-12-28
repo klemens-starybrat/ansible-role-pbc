@@ -1,0 +1,67 @@
+---
+- name: Set up a Proxmox Backup Server to back up to
+  hosts: server
+  gather_facts: false
+  tasks:
+    - name: Install repository tools
+      ansible.builtin.apt:
+        name: [ca-certificates, python3-debian]
+        update_cache: true
+
+    - name: Download Proxmox GPG key
+      ansible.builtin.get_url:
+        url: https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg
+        dest: /etc/apt/keyrings/proxmox-archive-keyring-trixie.gpg
+        mode: "0644"
+
+    - name: Add Proxmox Backup Server repository
+      ansible.builtin.deb822_repository:
+        name: pbs
+        uris: http://download.proxmox.com/debian/pbs
+        suites: trixie
+        components: pbs-no-subscription
+        signed_by: /etc/apt/keyrings/proxmox-archive-keyring-trixie.gpg
+
+    - name: Install Proxmox Backup Server
+      ansible.builtin.apt:
+        name: proxmox-backup-server
+        install_recommends: false
+        update_cache: true
+
+    # There is no systemd in the container, so do what the units would.
+    - name: Create runtime directory
+      ansible.builtin.file:
+        path: /run/proxmox-backup
+        state: directory
+        owner: backup
+        group: backup
+        mode: "0755"
+
+    - name: Start API daemon and wait for it to create its configuration
+      ansible.builtin.shell:
+        cmd: |
+          start-stop-daemon --start --oknodo --background \
+            --exec /usr/lib/*/proxmox-backup/proxmox-backup-api
+          timeout 30 sh -c 'until [ -s /etc/proxmox-backup/proxy.pem ]; do sleep 0.5; done'
+      changed_when: true
+
+    - name: Start proxy daemon
+      ansible.builtin.shell:
+        cmd: >-
+          start-stop-daemon --start --oknodo --background --chuid backup:backup
+          --exec /usr/lib/*/proxmox-backup/proxmox-backup-proxy
+      changed_when: true
+
+    - name: Wait for the server to accept connections
+      ansible.builtin.wait_for:
+        port: 8007
+        timeout: 30
+
+    - name: Create datastore, user and permissions
+      ansible.builtin.command:
+        argv: "{{ item }}"
+      changed_when: true
+      loop:
+        - [proxmox-backup-manager, datastore, create, "{{ pbc_store }}", /srv/backup]
+        - [proxmox-backup-manager, user, create, "{{ pbc_user }}", --password, "{{ pbc_secret }}"]
+        - [proxmox-backup-manager, acl, update, "/datastore/{{ pbc_store }}", DatastoreBackup, --auth-id, "{{ pbc_user }}"]

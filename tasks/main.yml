@@ -1,24 +1,57 @@
 ---
+- name: Ensure distribution release is supported.
+  ansible.builtin.assert:
+    that: ansible_facts['distribution_release'] in ['trixie', 'noble', 'resolute']
+    fail_msg: >-
+      This role supports Debian 13 (trixie), Ubuntu 24.04 (noble) and Ubuntu 26.04 (resolute),
+      not {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}.
+    quiet: true
+
+- name: Ensure repository set up by role versions before 1.0.0 is removed.
+  become: true
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/pbc-client.list
+    state: absent
+
+- name: Ensure packages needed to manage the repository are installed.
+  become: true
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - python3-debian
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
 - name: Ensure Proxmox GPG key is installed.
   become: true
   ansible.builtin.get_url:
-    url: https://enterprise.proxmox.com/debian/proxmox-release-bookworm.gpg
-    dest: /etc/apt/trusted.gpg.d/proxmox-release-bookworm.gpg
+    url: https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg
+    dest: /etc/apt/keyrings/proxmox-archive-keyring-trixie.gpg
+    owner: root
+    group: root
     mode: "0644"
-    checksum: sha512:7da6fe34168adc6e479327ba517796d4702fa2f8b4f0a9833f5ea6e6b48f6507a6da403a274fe201595edc86a84463d50383d07f64bdde2e3658108db7d6dc87
+    checksum: sha256:136673be77aba35dcce385b28737689ad64fd785a797e57897589aed08db6e45
 
 - name: Ensure Proxmox Backup Client-only Repository is installed.
   become: true
-  ansible.builtin.apt_repository:
-    repo: deb http://download.proxmox.com/debian/pbs-client bookworm main
+  ansible.builtin.deb822_repository:
+    name: pbc-client
+    types: deb
+    uris: http://download.proxmox.com/debian/pbs-client
+    suites: trixie
+    components: main
+    signed_by: /etc/apt/keyrings/proxmox-archive-keyring-trixie.gpg
     state: present
-    filename: pbc-client
+  register: pbc_repository
 
 - name: Ensure Proxmox Backup Client is installed.
   become: true
   ansible.builtin.apt:
-    name: proxmox-backup-client
+    name: "{{ pbc_package }}"
     state: present
+    update_cache: true
+    cache_valid_time: "{{ 0 if pbc_repository is changed else 3600 }}"
 
 - name: Copy secret file.
   become: true
@@ -28,13 +61,14 @@
     owner: root
     group: root
     mode: "0600"
+  no_log: true
 
 - name: Ensure target bin directory exists.
   become: true
   ansible.builtin.file:
     path: /root/bin
     state: directory
-    mode: '0755'
+    mode: "0755"
     owner: root
     group: root
 
@@ -47,5 +81,6 @@
     group: root
     mode: "0750"
 
-- import_tasks: crontab.yaml
-  when: pbc_crontab is true
+- name: Schedule the backup.
+  ansible.builtin.import_tasks: crontab.yml
+  when: pbc_crontab | bool

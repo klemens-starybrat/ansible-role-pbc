@@ -1,8 +1,11 @@
 #!/bin/bash
+{{ ansible_managed | comment }}
 
-set +H
+export PBS_REPOSITORY={{ (pbc_user ~ '@' ~ pbc_host ~ ':' ~ pbc_store) | quote }}
+export PBS_PASSWORD_FILE={{ pbc_secret_file | quote }}
+{% if pbc_fingerprint %}
+export PBS_FINGERPRINT={{ pbc_fingerprint | quote }}
+{% endif %}
 
-export PBS_REPOSITORY={{ pbc_user }}@{{ pbc_host }}:{{ pbc_store }}
-export PBS_PASSWORD_FILE={{ pbc_secret_file }}
+exec proxmox-backup-client backup{% for item in pbc_archives %} {{ (item.name ~ '.pxar:' ~ item.path) | quote }}{% endfor %}
 
-proxmox-backup-client backup {% for item in pbc_archives %} {{ item.name }}.pxar:{{ item.path }}{% endfor %}
