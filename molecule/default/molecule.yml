@@ -1,0 +1,41 @@
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: molecule/default/requirements.yml
+
+driver:
+  name: docker
+
+platforms:
+  - name: pbc-server
+    image: debian:trixie
+    groups: [server]
+    networks: [{name: pbc}]
+    # Proxmox Backup Server refuses to start if /run is not on tmpfs.
+    tmpfs: [/run]
+  - name: pbc-trixie
+    image: debian:trixie
+    groups: [clients]
+    networks: [{name: pbc}]
+  - name: pbc-noble
+    image: ubuntu:24.04
+    groups: [clients]
+    networks: [{name: pbc}]
+  - name: pbc-resolute
+    image: ubuntu:26.04
+    groups: [clients]
+    networks: [{name: pbc}]
+
+provisioner:
+  name: ansible
+  inventory:
+    group_vars:
+      all:
+        pbc_user: molecule@pbs
+        # Special characters check the quoting. Molecule turns the double dollar into one.
+        pbc_secret: it's a "molecule" $$ecret!
+        pbc_store: molecule
+
+verifier:
+  name: ansible

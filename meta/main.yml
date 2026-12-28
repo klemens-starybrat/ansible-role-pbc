@@ -1,16 +1,25 @@
+---
 galaxy_info:
-  author: klemens-st
-  description: your role description
-  company:
-
   role_name: pbc
-
+  author: klemens-st
+  description: Installs Proxmox Backup Client and sets up scheduled file-level backups to Proxmox Backup Server.
   license: GPL-2.0-or-later
+  min_ansible_version: "2.18"
 
-  min_ansible_version: 2.1
+  platforms:
+    - name: Debian
+      versions:
+        - trixie
+    - name: Ubuntu
+      versions:
+        - noble
+        - resolute
 
   galaxy_tags:
     - proxmox
+    - pbs
     - backup
+    - debian
+    - ubuntu
 
 dependencies: []

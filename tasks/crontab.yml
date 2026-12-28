@@ -1,5 +1,12 @@
 ---
+- name: Ensure cron is installed.
+  become: true
+  ansible.builtin.apt:
+    name: cron
+    state: present
+
 - name: Ensure backup is added to crontab.
+  become: true
   ansible.builtin.cron:
     name: pbc
     weekday: "{{ pbc_crontab_weekday }}"

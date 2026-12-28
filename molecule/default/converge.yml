@@ -1,0 +1,17 @@
+---
+- name: Converge
+  hosts: clients
+  pre_tasks:
+    - name: Get server certificate details
+      ansible.builtin.command: proxmox-backup-manager cert info
+      delegate_to: pbc-server
+      run_once: true
+      changed_when: false
+      register: cert_info
+
+  roles:
+    - role: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
+      vars:
+        pbc_host: pbc-server
+        pbc_fingerprint: "{{ cert_info.stdout | regex_search('Fingerprint \\(sha256\\): (\\S+)', '\\1') | first }}"
+        pbc_crontab: true

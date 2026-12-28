@@ -1,0 +1,45 @@
+---
+- name: Verify
+  hosts: clients
+  gather_facts: false
+  tasks:
+    - name: Get server certificate details
+      ansible.builtin.command: proxmox-backup-manager cert info
+      delegate_to: pbc-server
+      run_once: true
+      changed_when: false
+      register: cert_info
+
+    - name: Read cron entry
+      ansible.builtin.command: grep pbc.sh /etc/cron.d/proxmox_backup
+      changed_when: false
+      register: cron_entry
+
+    - name: Check cron entry
+      ansible.builtin.assert:
+        that: cron_entry.stdout == '0 4 * * * root /root/bin/pbc.sh > /dev/null'
+
+    - name: Run the backup in an environment as bare as cron's
+      ansible.builtin.command: env -i HOME=/root PATH=/usr/bin:/bin SHELL=/bin/sh sh -c '/root/bin/pbc.sh > /dev/null'
+      changed_when: true
+
+    - name: Restore the backup and compare it with the source
+      ansible.builtin.shell:
+        executable: /bin/bash
+        cmd: |
+          set -euo pipefail
+          snapshot=$(proxmox-backup-client snapshot list "host/$(hostname)" --output-format json |
+            python3 -c 'import json, sys, time; s = max(json.load(sys.stdin), key=lambda s: s["backup-time"]);
+          print("host/%s/%s" % (s["backup-id"], time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(s["backup-time"]))))')
+          target=$(mktemp -d)
+          for archive in etc log home; do
+            proxmox-backup-client restore "$snapshot" "$archive.pxar" "$target/$archive"
+          done
+          # Docker bind-mounts the excluded files, and backups do not cross file systems.
+          diff -r --no-dereference -x hostname -x hosts -x resolv.conf /etc "$target/etc"
+          test -d "$target/log/apt"
+      environment:
+        PBS_REPOSITORY: "{{ pbc_user }}@pbc-server:{{ pbc_store }}"
+        PBS_PASSWORD: "{{ pbc_secret }}"
+        PBS_FINGERPRINT: "{{ cert_info.stdout | regex_search('Fingerprint \\(sha256\\): (\\S+)', '\\1') | first }}"
+      changed_when: true
