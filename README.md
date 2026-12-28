@@ -1,4 +1,4 @@
-# Ansible role: pbc
+# Ansible Role: pbc
 
 Installs [Proxmox Backup Client](https://pbs.proxmox.com/docs/backup-client.html) from the official
 Proxmox repository, deploys a script that backs up selected directories to a Proxmox Backup Server and,
@@ -25,7 +25,13 @@ Tested with Proxmox Backup Client and Server 4.2.
 - A Proxmox Backup Server with a datastore and a user or API token holding the `DatastoreBackup` role
   on it. The role does not configure the server.
 
-## Role variables
+## Installation
+
+```sh
+ansible-galaxy role install klemens-starybrat.pbc
+```
+
+## Role Variables
 
 Required:
 
@@ -61,7 +67,11 @@ pbc_archives:
 
 A backup does not descend into other file systems mounted below `path`. List them as separate archives.
 
-## Example playbook
+## Dependencies
+
+None
+
+## Example Playbook
 
 ```yaml
 - hosts: servers
@@ -101,3 +111,7 @@ molecule test
 ## License
 
 MIT
+
+## Author Information
+
+This role was created in 2024 by [Klemens Starybrat](https://github.com/klemens-starybrat).
