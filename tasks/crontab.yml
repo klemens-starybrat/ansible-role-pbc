@@ -13,5 +13,6 @@
     minute: "{{ pbc_crontab_minute }}"
     hour: "{{ pbc_crontab_hour }}"
     user: root
-    job: "/root/bin/pbc.sh &> /dev/null"
+    # Cron would email any output, so send it to the system log instead.
+    job: "/root/bin/pbc.sh 2>&1 | logger -t pbc"
     cron_file: proxmox_backup

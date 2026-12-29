@@ -89,6 +89,9 @@ None
 
 To run a backup by hand, execute `/root/bin/pbc.sh` as root on the managed host.
 
+The output of scheduled backups, errors included, goes to the system log instead of being emailed by cron.
+To read it, run `journalctl -t pbc`.
+
 ## Upgrading from versions before 1.0.0
 
 - Debian 12 and Ubuntu releases older than 24.04 are no longer supported.
