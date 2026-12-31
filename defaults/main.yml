@@ -25,3 +25,4 @@ pbc_crontab: false
 pbc_crontab_weekday: "*"
 pbc_crontab_hour: "4"
 pbc_crontab_minute: "0"
+pbc_crontab_mail_errors: false

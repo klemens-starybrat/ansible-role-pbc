@@ -17,15 +17,23 @@
 
     - name: Check cron entry
       ansible.builtin.assert:
-        that: cron_entry.stdout is match('0 4 \* \* \* root /root/bin/pbc.sh ')
+        that: cron_entry.stdout is match('0 4 \* \* \* root .*/root/bin/pbc.sh ')
 
-    # Cron emails whatever the command prints, so it must not print anything.
+    # Cron emails whatever the command prints, so it must not print anything
+    # unless the backup fails.
     - name: Run the cron command in an environment as bare as cron's
       ansible.builtin.command:
         argv: [env, -i, HOME=/root, PATH=/usr/bin:/bin, SHELL=/bin/sh, sh, -c, "{{ cron_entry.stdout.split(' root ', 1)[1] }}"]
       changed_when: true
       register: cron_run
       failed_when: cron_run.rc != 0 or cron_run.stdout != '' or cron_run.stderr != ''
+
+    - name: Run the cron command with a failing backup
+      ansible.builtin.command:
+        argv: [sh, -c, "{{ cron_entry.stdout.split(' root ', 1)[1] | replace('/root/bin/pbc.sh', 'ls /nonexistent') }}"]
+      changed_when: false
+      register: cron_failure
+      failed_when: "'/nonexistent' not in cron_failure.stdout"
 
     - name: Restore the backup and compare it with the source
       ansible.builtin.shell:

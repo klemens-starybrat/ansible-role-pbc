@@ -62,3 +62,7 @@ argument_specs:
         type: str
         default: "0"
         description: Cron minute.
+      pbc_crontab_mail_errors:
+        type: bool
+        default: false
+        description: Whether cron emails the output of a failed backup to root.

@@ -54,6 +54,7 @@ Optional:
 | `pbc_crontab_weekday` | `"*"`                               | Cron day of week.                                       |
 | `pbc_crontab_hour`    | `"4"`                               | Cron hour.                                              |
 | `pbc_crontab_minute`  | `"0"`                               | Cron minute.                                            |
+| `pbc_crontab_mail_errors` | `false`                         | Have cron email the output of a failed backup to root. Needs a working mail setup on the managed host. |
 
 Each item of `pbc_archives` has a `name`, which becomes the archive name, and a `path`:
 
@@ -90,7 +91,8 @@ None
 To run a backup by hand, execute `/root/bin/pbc.sh` as root on the managed host.
 
 The output of scheduled backups, errors included, goes to the system log instead of being emailed by cron.
-To read it, run `journalctl -t pbc`.
+To read it, run `journalctl -t pbc`. With `pbc_crontab_mail_errors`, the output of a failed backup is emailed
+as well.
 
 ## Upgrading from versions before 1.0.0
 
