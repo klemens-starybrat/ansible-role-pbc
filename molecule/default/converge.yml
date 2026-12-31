@@ -15,3 +15,4 @@
         pbc_host: pbc-server
         pbc_fingerprint: "{{ cert_info.stdout | regex_search('Fingerprint \\(sha256\\): (\\S+)', '\\1') | first }}"
         pbc_crontab: true
+        pbc_crontab_mail_errors: true
