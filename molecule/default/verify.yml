@@ -11,13 +11,13 @@
       register: cert_info
 
     - name: Read cron entry
-      ansible.builtin.command: grep pbc.sh /etc/cron.d/proxmox_backup
+      ansible.builtin.command: grep /root/bin/ /etc/cron.d/proxmox_backup
       changed_when: false
       register: cron_entry
 
     - name: Check cron entry
       ansible.builtin.assert:
-        that: cron_entry.stdout is match('0 4 \* \* \* root .*/root/bin/pbc.sh ')
+        that: cron_entry.stdout is match('0 4 \* \* \* root /root/bin/pbc-cron.sh$')
 
     # Cron emails whatever the command prints, so it must not print anything
     # unless the backup fails.
@@ -28,9 +28,12 @@
       register: cron_run
       failed_when: cron_run.rc != 0 or cron_run.stdout != '' or cron_run.stderr != ''
 
-    - name: Run the cron command with a failing backup
-      ansible.builtin.command:
-        argv: [sh, -c, "{{ cron_entry.stdout.split(' root ', 1)[1] | replace('/root/bin/pbc.sh', 'ls /nonexistent') }}"]
+    - name: Run the cron script with a failing backup
+      ansible.builtin.shell:
+        executable: /bin/bash
+        cmd: |
+          set -euo pipefail
+          sed 's|/root/bin/pbc.sh|ls /nonexistent|' /root/bin/pbc-cron.sh | bash
       changed_when: false
       register: cron_failure
       failed_when: "'/nonexistent' not in cron_failure.stdout"

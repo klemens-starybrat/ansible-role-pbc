@@ -1,0 +1,6 @@
+#!/bin/bash
+{{ ansible_managed | comment }}
+
+# Runs the backup from cron. The output goes to the system log as it comes, and
+# is printed only if the backup fails, because cron emails whatever is printed.
+out=$(/root/bin/pbc.sh 2>&1 | tee >(logger -t pbc); exit "${PIPESTATUS[0]}") || printf '%s\n' "$out"
