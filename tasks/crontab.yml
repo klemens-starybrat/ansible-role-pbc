@@ -5,6 +5,16 @@
     name: cron
     state: present
 
+- name: Copy the script that reports failed backups.
+  become: true
+  ansible.builtin.template:
+    src: pbc-cron.sh.j2
+    dest: /root/bin/pbc-cron.sh
+    owner: root
+    group: root
+    mode: "0750"
+  when: pbc_crontab_mail_errors | bool
+
 - name: Ensure backup is added to crontab.
   become: true
   ansible.builtin.cron:
@@ -13,10 +23,10 @@
     minute: "{{ pbc_crontab_minute }}"
     hour: "{{ pbc_crontab_hour }}"
     user: root
-    # Cron emails any output, so send it to the system log and print it only
-    # when the backup fails and that should be emailed.
+    # Cron would email any output, so send it to the system log instead. The
+    # script does that too, and prints the output of a failed backup.
     job: >-
-      {{ 'out=$(/root/bin/pbc.sh 2>&1) || echo "$out"; echo "$out" | logger -t pbc'
+      {{ '/root/bin/pbc-cron.sh'
          if pbc_crontab_mail_errors | bool
          else '/root/bin/pbc.sh 2>&1 | logger -t pbc' }}
     cron_file: proxmox_backup
