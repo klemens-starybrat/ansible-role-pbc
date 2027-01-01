@@ -109,7 +109,7 @@ supported platform, runs the backup, restores it and compares the result with th
 and rsync:
 
 ```sh
-pip install ansible-core molecule 'molecule-plugins[docker]'
+pip install -r https://raw.githubusercontent.com/klemens-starybrat/ansible-role-ci/main/requirements.txt
 molecule test
 ```
 
